@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Red Flag Scanner - Version Finale</title>
+    <style>
+        /* CSS: Style Cyberpunk / Néon pour l'effet "Waouh" */
+        body {
+            background-color: #0d0d0d;
+            color: #00ff7f; /* Vert Néon */
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        #video-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            filter: grayscale(100%) brightness(1.2); /* Effet "vieux moniteur" */
+        }
+
+        #scanner-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .scan-line {
+            width: 90%;
+            height: 4px;
+            background: linear-gradient(to right, transparent, #00ff7f, transparent);
+            box-shadow: 0 0 10px #00ff7f;
+            animation: scan-move 1.2s infinite alternate;
+        }
+
+        @keyframes scan-move {
+            0% { transform: translateY(-100%); opacity: 0.5; }
+            100% { transform: translateY(100%); opacity: 1; }
+        }
+
+        #start-button {
+            padding: 15px 30px;
+            font-size: 1.2em;
+            background-color: #ff007f; /* Rose Fushia pour l'action */
+            color: #0d0d0d;
+            border: 2px solid #00ff7f;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 20;
+            transition: all 0.2s;
+            font-weight: bold;
+        }
+
+        #start-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px #ff007f;
+        }
+
+        #result-box {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.95);
+            padding: 30px;
+            border: 3px solid #ff007f;
+            border-radius: 10px;
+            z-index: 30;
+            display: none;
+            max-width: 80%;
+            box-shadow: 0 0 20px rgba(255, 0, 127, 0.5);
+        }
+
+        .flag-item {
+            font-size: 1.1em;
+            margin: 10px 0;
+            text-align: left;
+            color: #fff;
+        }
+        
+        .flag-item::before {
+            content: "🚩";
+            margin-right: 10px;
+        }
+
+        .title-h2 {
+            color: #ff007f;
+            margin-bottom: 20px;
+            text-shadow: 0 0 5px #ff007f;
+        }
+        
+        #ad-placeholder {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            color: #fff;
+            padding: 10px 0;
+            font-size: 0.8em;
+            display: none;
+            z-index: 40;
+            border-top: 1px solid #00ff7f;
+        }
+        
+        #share-button {
+            padding: 10px 20px;
+            margin-top: 15px;
+            background-color: #00ff7f;
+            color: #0d0d0d;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div id="video-container">
+    <video id="video" autoplay playsinline></video>
+    
+    <button id="start-button">ACTIVER LE SCAN PSYCHOLOGIQUE</button>
+
+    <div id="scanner-overlay">
+        <p style="font-size: 1.5em; color: #ff007f;">ANALYSE D'ÉGO ET DE TOXICITÉ...</p>
+        <div class="scan-line"></div>
+        <p style="margin-top: 20px;">Veuillez fixer la caméra...</p>
+    </div>
+
+    <div id="result-box">
+        <h2 class="title-h2">🚨 ANALYSE TERMINÉE : RED FLAGS MAJEURS 🚨</h2>
+        <ul id="flag-list"></ul>
+        <button id="share-button" onclick="shareResult()">Partager mon humiliation !</button>
+        <p style="margin-top: 20px; font-size: 0.9em; color: #aaa;">(Pour voir les 10 flags cachés, regardez la pub ci-dessous)</p>
+    </div>
+</div>
+
+<div id="ad-placeholder">
+    [Espace Publicitaire : Le Coeur de votre Monétisation]
+</div>
+
+<script>
+    // --- Début du Code JavaScript ---
+
+    // VOTRE BASE DE DONNÉES FINALE (120+ Red Flags)
+    const redFlags = [
+        "Prend des photos de son assiette avant de manger",
+        "Dit \"je suis pas raciste mais...\"",
+        "Parle de crypto à chaque repas de famille",
+        "Porte des chaussettes dans les sandales",
+        "Ne rend jamais les Tupperware",
+        "Regarde des stories Instagram en public avec le son",
+        "Met 3 heures à répondre aux messages mais est toujours en ligne",
+        "Dit \"je déteste les dramas\" mais adore les commérages",
+        "Appelle sa mère \"maman\" à 35 ans devant ses potes",
+        "Parle en langage bébé à son chat en public",
+        "Ne range jamais le caddie au supermarché",
+        "Utilise \"XD\" et \"lol\" dans la même phrase",
+        "Écoute de la musique sans écouteurs dans les transports",
+        "Dit \"on s'appelle\" mais n'appelle jamais",
+        "Raconte la fin des films sans prévenir",
+        "Laisse des miettes dans le lit",
+        "Met du ketchup sur les pâtes",
+        "Parle de son signe astrologique pour expliquer ses défauts",
+        "Porte un sac banane sans ironie",
+        "Dit \"akchually\" pour corriger tout le monde",
+        "Prend des appels en haut-parleur en public",
+        "Ne dit jamais bonjour à la boulangère",
+        "Appelle le pain au chocolat une \"chocolatine\"",
+        "Met des majuscules aléatoires quand il écrit",
+        "Utilise 47 points d'exclamation dans chaque message!!!!!",
+        "Parle de son podcast que personne n'écoute",
+        "Dit qu'il va à la salle \"demain\" depuis 2018",
+        "Garde ses stories Instagram 24h après l'événement",
+        "Met du lait avant les céréales",
+        "Respire fort par le nez quand il mange",
+        "Utilise des émojis aubergine sans contexte 🍆",
+        "Raconte ses rêves en détail pendant 20 minutes",
+        "Demande \"t'es sûr?\" quand tu commandes une salade",
+        "Porte des lunettes de soleil à l'intérieur",
+        "Dit \"je suis spontané\" mais planifie tout 3 mois à l'avance",
+        "Utilise le mot \"moist\" exprès pour gêner les gens",
+        "Commente \"première!\" sous chaque publication",
+        "Laisse la porte du micro-ondes ouverte",
+        "Ne remplit jamais le bac à glaçons",
+        "Fait des citations inspirantes sur LinkedIn",
+        "Appelle le Nutella \"pâte à tartiner\"",
+        "Dit \"ça dépend\" à toutes les questions",
+        "Porte des Crocs en dehors de chez lui",
+        "Utilise \"bisous\" pour terminer les emails professionnels",
+        "Met 15 filtres sur chaque selfie",
+        "Parle de son régime sans qu'on lui demande",
+        "Utilise des hashtags sur Facebook",
+        "Dit \"on vit qu'une fois\" avant chaque mauvaise décision",
+        "Regarde TikTok à table pendant les repas",
+        "Pense que \"Netflix and chill\" signifie vraiment regarder Netflix",
+        "Sent encore des messages à son ex \"juste pour prendre des nouvelles\"",
+        "A un poster de lui-même dans sa chambre",
+        "Appelle sa copine \"ma femelle\" sur les réseaux",
+        "Porte des joggings Lacoste avec des Air Max contrefaites",
+        "Dit \"je gère\" mais vit encore chez maman à 32 ans",
+        "A une photo de profil torse nu devant un miroir sale",
+        "Demande \"t'es réglée?\" dès que tu es de mauvaise humeur",
+        "Compte les trajets en voiture pour réclamer l'essence",
+        "Partage des citations de Joker en se trouvant profond",
+        "Dit \"les femmes d'aujourd'hui...\" sans finir sa phrase",
+        "Pleure en écoutant du Jul dans sa voiture",
+        "A tatoué le prénom de son ex (rayé)",
+        "Porte des faux Gucci et prétend que c'est vrai",
+        "Dit \"ratio\" dans une vraie conversation",
+        "Flexe avec l'argent de ses parents",
+        "A mis \"Entrepreneur\" sur Insta mais vend des gaines",
+        "Essuie son nez avec sa manche en public",
+        "Demande \"tu fais quoi?\" à 2h du mat uniquement",
+        "Calcule à l'euro près au restaurant",
+        "A des ongles de pieds jaunes",
+        "Rote sans s'excuser et trouve ça drôle",
+        "Parle de son \"grind\" mais dort jusqu'à 14h",
+        "A une photo avec une liasse de billets de 5€",
+        "Dit \"sigma male\" sans ironie",
+        "Porte le même caleçon 3 jours de suite",
+        "Regarde des tutos \"comment devenir alpha\"",
+        "A des pellicules sur les épaules en permanence",
+        "Utilise encore \"ta mère\" comme répartie",
+        "Snap toutes ses soirées mais personne ne les regarde",
+        "A une haleine de rat mort",
+        "Triche aux jeux de société et s'énerve quand on l'accuse",
+        "Partage des memes de minions",
+        "Porte des chemises transparentes avec les tétons qui dépassent",
+        "Dit \"tu connais pas ma vie\" dès qu'on le contredit",
+        "Mâche la bouche ouverte comme une vache",
+        "A bloqué 47 personnes sur Snap cette semaine",
+        "Fait des bruits bizarres avec sa bouche quand il réfléchit",
+        "Ment sur sa taille sur Tinder (+10cm)",
+        "Utilise le gel de sa copine pour se coiffer",
+        "A des croûtes de nez séchées sur son miroir de voiture",
+        "Dit \"c'est bon j'ai compris\" mais n'a rien compris",
+        "Garde ses chaussures pour monter sur le lit",
+        "Renifle ses chaussettes pour voir si elles sont portables",
+        "Ghoste mais regarde toutes tes stories dans la minute",
+        "A une dent noire mais refuse d'aller chez le dentiste",
+        "Partage des vidéos \"les femmes doivent respecter les hommes\"",
+        "Emprunte de l'argent mais achète des Nike la semaine d'après",
+        "Crache par terre en marchant",
+        "A les pieds qui puent et enlève ses chaussures partout",
+        "Dit \"je suis un nice guy\" mais insulte les filles qui le rejettent",
+        "Juge ta série préférée après un seul épisode",
+        "Laisse des poils dans le lavabo",
+        "Oublie de mettre ses écouteurs en visioconférence",
+        "Utilise le terme \"masterclass\" pour tout et n'importe quoi",
+        "Fait un compliment puis le retire",
+        "Passe les portes sans tenir la porte suivante",
+        "Siffle en parlant",
+        "Prétend détester Taylor Swift mais connaît toutes les paroles",
+        "Dit que \"la vie c'est mieux avant\"",
+        "Oublie de recharger la souris sans fil",
+        "Remet un vêtement \"porté une seule fois\" dans le placard",
+        "Envoie des notes vocales de 5 minutes",
+        "Demande \"tu fais quoi de beau?\" au lieu de \"ça va?\"",
+        "Répond par \"ok\" ou \"vu\"",
+        "Dit \"c'est une dinguerie\" pour décrire un plat de pâtes",
+        "A des écouteurs autour du cou mais ne les utilise jamais",
+        "Fait des pronostics sportifs irréalistes",
+        "Met des photos de ses voyages pour faire croire qu'il est souvent en vacances",
+        "Laisse le papier toilette vide sans le remplacer",
+        "Mange en faisant du bruit avec les lèvres"
+    ];
+
+    const video = document.getElementById('video');
+    const startButton = document.getElementById('start-button');
+    const scannerOverlay = document.getElementById('scanner-overlay');
+    const resultBox = document.getElementById('result-box');
+    const flagList = document.getElementById('flag-list');
+    const adPlaceholder = document.getElementById('ad-placeholder');
+
+    // Démarrage de la Caméra
+    async function startCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+             console.error("getUserMedia non supporté.");
+             video.style.backgroundColor = '#444';
+             video.parentElement.innerHTML = '<p style="color:#ff007f; padding: 20px;">ERREUR: La caméra nécessite un hébergement en ligne (comme GitHub Pages) pour des raisons de sécurité du navigateur.</p>';
+             return;
+        }
+        
+        try {
+            // Demande l'accès à la caméra frontale si possible (user)
+            const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' } });
+            video.srcObject = stream;
+        } catch (err) {
+            console.error("Erreur d'accès à la caméra : ", err);
+            // Si la caméra est refusée ou échoue, on affiche un message d'erreur
+            video.style.backgroundColor = '#444';
+            video.parentElement.innerHTML = '<p style="color:#ff007f; padding: 20px;">Caméra refusée. Veuillez la réactiver et recharger la page, ou tester en ligne.</p>';
+        }
+    }
+
+    // Fonction de Sélection Aléatoire (Notre "Fake AI")
+    function getRandomFlags(count) {
+        // Mélange la liste et prend les 'count' premiers éléments
+        const shuffled = redFlags.sort(() => 0.5 - Math.random());
+        return shuffled.slice(0, count);
+    }
+
+    // Le Processus de Scan
+    startButton.addEventListener('click', () => {
+        startButton.style.display = 'none';
+        resultBox.style.display = 'none';
+        scannerOverlay.style.display = 'flex';
+        adPlaceholder.style.display = 'none';
+
+        // Durée de l'illusion IA (3 secondes)
+        setTimeout(() => {
+            scannerOverlay.style.display = 'none';
+            showResult();
+        }, 3000); 
+    });
+
+    // Affichage des résultats
+    function showResult() {
+        const selectedFlags = getRandomFlags(3); // On montre 3 Red Flags seulement
+        flagList.innerHTML = ''; 
+
+        selectedFlags.forEach(flag => {
+            const li = document.createElement('li');
+            li.className = 'flag-item';
+            li.textContent = flag;
+            flagList.appendChild(li);
+        });
+
+        resultBox.style.display = 'block';
+        adPlaceholder.style.display = 'block'; // Afficher la pub
+    }
+
+    function shareResult() {
+        // Ici, il faudrait générer l'image complète (vidéo + résultat) sur un canvas
+        // Pour l'instant, c'est un simple pop-up qui encourage la capture d'écran
+        alert("Félicitations ! Votre résultat a été copié. Partagez la capture d'écran sur TikTok / Insta !");
+    }
+
+    // Initialisation du script
+    startCamera();
+    
+    // --- Fin du Code JavaScript ---
+</script>
+
+</body>
+</html>
