@@ -85,12 +85,15 @@ def lighten(rgb, f=0.45):
     return tuple(c + (255 - c) * f for c in rgb)
 
 
-def load_fighter_image(path, kind="auto", size=512):
+def load_fighter_image(path, kind="auto", size=512, focus=None):
     """Return a square RGBA image `size`x`size`.
 
     kind: "photo"  -> cover-crop (face/portrait fills the bubble, top-biased crop)
           "logo"   -> contain (whole crest visible with padding)
           "auto"   -> photo if the image is not mostly transparent/white-bordered, else logo
+    focus: for photos, (cx, cy, zoom) in relative coordinates: crop centre as a fraction of the
+           width/height and crop side as a fraction of the shorter side. Default for portraits is
+           (0.5, 0.24, 0.62), i.e. a tight head-and-shoulders crop that stays readable in a small bubble.
     """
     im = Image.open(path).convert("RGBA")
     if kind == "auto":
@@ -116,11 +119,17 @@ def load_fighter_image(path, kind="auto", size=512):
         out.alpha_composite(im, ((size - im.width) // 2, (size - im.height) // 2))
         return out
     w, h = im.size
-    side = min(w, h)
-    left = (w - side) // 2
-    top = 0 if h > w else (h - side) // 2          # portrait: keep the head
-    if h > w:
-        top = int((h - side) * 0.12)
+    if focus is None and h > w * 1.1:
+        focus = (0.5, 0.24, 0.62)
+    if focus is not None:
+        cx, cy, zoom = focus
+        side = max(8, int(min(w, h) * zoom))
+        left = int(min(max(cx * w - side / 2, 0), w - side))
+        top = int(min(max(cy * h - side / 2, 0), h - side))
+    else:
+        side = min(w, h)
+        left = (w - side) // 2
+        top = (h - side) // 2
     im = im.crop((left, top, left + side, top + side)).resize((size, size), Image.LANCZOS)
     return im
 
@@ -147,9 +156,24 @@ def make_placeholder(name, color, size=512, path=None):
     return im
 
 
+def _open(req, timeout=25, tries=6):
+    """urlopen with polite retry on HTTP 429/503 (Wikimedia rate-limits shared egress IPs)."""
+    import time
+    import urllib.error
+    for k in range(tries):
+        try:
+            return urllib.request.urlopen(req, timeout=timeout)
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 503) and k < tries - 1:
+                wait = e.headers.get("Retry-After")
+                time.sleep(min(30.0, float(wait)) if wait and wait.isdigit() else 3.0 * (k + 1))
+                continue
+            raise
+
+
 def download(url, out_path, timeout=25):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with _open(req, timeout) as r:
         data = r.read()
     Image.open(io.BytesIO(data)).verify()
     os.makedirs(os.path.dirname(os.path.abspath(out_path)), exist_ok=True)
@@ -163,16 +187,28 @@ def fetch_wikipedia_image(title, out_path, lang="en", width=700):
     t = urllib.parse.quote(title.replace(" ", "_"))
     api = f"https://{lang}.wikipedia.org/api/rest_v1/page/summary/{t}"
     req = urllib.request.Request(api, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=25) as r:
+    with _open(req, 25) as r:
         meta = json.loads(r.read().decode())
-    img = (meta.get("originalimage") or meta.get("thumbnail") or {}).get("source")
-    if not img:
+    orig = (meta.get("originalimage") or {}).get("source")
+    thumb = (meta.get("thumbnail") or {}).get("source")
+    if not (orig or thumb):
         raise RuntimeError(f"no lead image for '{title}'")
-    thumb = meta.get("thumbnail", {}).get("source")
-    if thumb and "/thumb/" in thumb:
-        thumb = re.sub(r"/(\d+)px-", f"/{width}px-", thumb)
-        img = thumb
-    return download(img, out_path)
+    # Prefer the original file served by upload.wikimedia.org (no redirect to thumb.wikimedia.org,
+    # which sandboxes often do not allow); the engine downsizes it locally anyway.
+    last = None
+    for cand in (orig, thumb):
+        if not cand:
+            continue
+        try:
+            path = download(cand, out_path)
+            im = Image.open(path)
+            if max(im.size) > 1600:                      # keep files light
+                im.thumbnail((1600, 1600), Image.LANCZOS)
+                im.save(path)
+            return path
+        except Exception as e:                           # try the next candidate
+            last = e
+    raise RuntimeError(f"could not download image for '{title}': {last}")
 
 
 if __name__ == "__main__":

@@ -468,8 +468,10 @@ class Renderer:
     def _draw_legend(self, ov, od, f, win_u):
         s, tl, n = self.s, self.tl, self.n
         label = self.cfg["counter_label"]
+        hide_label = win_u is not None and self.cfg["finish"] == "wheel" and win_u > 0.35
         if self.duel_layout:
-            od.text((360 * s, 985 * s), label, font=_font(self.fonts["b"], 24 * s), fill=rgba(LBL), anchor="mm")
+            if not hide_label:
+                od.text((360 * s, 985 * s), label, font=_font(self.fonts["b"], 24 * s), fill=rgba(LBL), anchor="mm")
             xs = [190, 530]
             for i in range(2):
                 self._legend_item(ov, od, f, i, xs[i], 1050, logo_r=45, name_size=26, num_size=66, y_name=1122, y_num=1183, col_w=300)
@@ -587,7 +589,7 @@ def prepare_fighters(cfg, base_dir="."):
         if path and not os.path.isabs(path):
             path = os.path.join(base_dir, path)
         if path and os.path.exists(path):
-            img = A.load_fighter_image(path, kind=kind)
+            img = A.load_fighter_image(path, kind=kind, focus=fcfg.get("focus"))
             k = kind if kind != "auto" else ("logo" if img.getchannel("A").getextrema()[0] < 250 else "photo")
             if kind == "auto":
                 # load_fighter_image decided; mirror its decision

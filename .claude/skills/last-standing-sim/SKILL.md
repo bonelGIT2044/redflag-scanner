@@ -34,13 +34,19 @@ une info bloque (ex. aucune idée du vainqueur voulu → laisse la physique déc
      `wiki "FC Barcelona"` renvoie en général l'écusson.
    * Sinon : WebSearch/WebFetch → URL directe → `lcs_assets.py url <url> <fichier>`, ou les images
      fournies par l'utilisateur (chemins joints au message).
+   * Hôtes à autoriser dans l'environnement pour Wikipédia : `en.wikipedia.org`,
+     `upload.wikimedia.org`, `commons.wikimedia.org` (`thumb.wikimedia.org` n'est pas nécessaire :
+     le script télécharge l'original, le réduit à 1600 px et réessaie seul sur 429/503).
    * **Si le réseau bloque (proxy 403)** : dis-le, propose à l'utilisateur d'envoyer les images ou
-     d'autoriser `upload.wikimedia.org` / `en.wikipedia.org` dans l'environnement ; en attendant,
+     d'autoriser ces hôtes (`update_environment`, attendre ~30 s la propagation) ; en attendant,
      utilise un **emblème monogramme original** (`lcs_assets.py placeholder "Nom" "#couleur" out.png`
      ou simplement omets `image` : le moteur en génère un). Ne dessine jamais un logo/personnage
      protégé à la main.
    * Vérifie chaque image (Read) : sujet bien centré, pas de filigrane, bon recadrage.
      `kind`: `photo` (portrait → recadrage plein cercle), `logo` (écusson entier visible), `auto`.
+     Pour une photo en pied (hauteur > 1,1 × largeur), le recadrage vise le visage par défaut
+     (`focus` = `[0.5, 0.24, 0.62]`). Si le visage est mal cadré, règle `"focus": [x, y, zoom]` sur le
+     combattant (x, y = centre du carré en fraction de l'image, zoom = taille du carré / côté court).
 3. **Écrire la config JSON** (voir `examples/` et la table ci-dessous). Couleurs : `color`
    (couleur du club/personne : anneau, textes), `rope_colors` (1 couleur ou 2 alternées ; en duel,
    utiliser 2 couleurs façon Barça `#E4264F`/`#3A7BE0`), `short` (nom affiché, 2 lignes si long).
