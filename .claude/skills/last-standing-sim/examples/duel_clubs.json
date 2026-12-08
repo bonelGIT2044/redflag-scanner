@@ -1,0 +1,13 @@
+{
+  "title": "LAST CLUB STANDING",
+  "banner": "COMMENT WHO WILL WIN?",
+  "handle": "@yourhandle",
+  "winner": "Barcelona",
+  "duration": [36, 48],
+  "fighters": [
+    {"name": "Real Madrid", "image": "assets/real_madrid.png", "kind": "logo",
+     "color": "#C9A21A", "rope_colors": ["#F7CB5A", "#E5E2DA"]},
+    {"name": "Barcelona", "image": "assets/barcelona.png", "kind": "logo",
+     "color": "#A5173C", "rope_colors": ["#E4264F", "#3A7BE0"]}
+  ]
+}

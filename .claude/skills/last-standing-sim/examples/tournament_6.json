@@ -1,0 +1,15 @@
+{
+  "title": "LAST CLUB STANDING",
+  "banner": "COMMENT WHO WILL WIN?",
+  "handle": "@yourhandle",
+  "winner": "FC Barcelona",
+  "duration": [32, 50],
+  "fighters": [
+    {"name": "FC Barcelona", "short": "FC BARCELONA", "image": "assets/barca.png", "kind": "logo", "color": "#A50044"},
+    {"name": "Manchester United", "image": "assets/mun.png", "kind": "logo", "color": "#DA291C"},
+    {"name": "Paris Saint-Germain", "short": "PARIS SAINT-GERMAIN", "image": "assets/psg.png", "kind": "logo", "color": "#0A1F44"},
+    {"name": "Real Madrid", "image": "assets/rma.png", "kind": "logo", "color": "#D4A91E"},
+    {"name": "Atletico Madrid", "short": "ATLÉTICO MADRID", "image": "assets/atm.png", "kind": "logo", "color": "#1E4FA8"},
+    {"name": "Manchester City", "image": "assets/mci.png", "kind": "logo", "color": "#6CABDD"}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": "LAST GOAT STANDING",
+  "banner": "COMMENT WHO WILL WIN?",
+  "handle": "@yourhandle",
+  "counter_label": "LINES LEFT",
+  "winner": "Lionel Messi",
+  "duration": [36, 52],
+  "fighters": [
+    {"name": "Lionel Messi", "short": "Messi", "image": "assets/messi.png", "kind": "photo",
+     "color": "#6CACE4", "rope_colors": ["#6CACE4", "#C9D9EA"], "label_color": "#4A8FCB"},
+    {"name": "Cristiano Ronaldo", "short": "Ronaldo", "image": "assets/ronaldo.png", "kind": "photo",
+     "color": "#C8102E", "rope_colors": ["#C8102E", "#F0B323"], "label_color": "#C8102E"}
+  ]
+}
